@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>NLP Interactive Quiz - Comprehensive</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; padding: 20px; color: #333; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 40px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        h1 { text-align: center; color: #1a73e8; border-bottom: 3px solid #1a73e8; padding-bottom: 15px; }
+        .section-title { background: #1a73e8; color: white; padding: 10px 20px; border-radius: 5px; margin-top: 40px; font-size: 1.4em; }
+        .scenario-box { background: #eef6ff; border-right: 6px solid #1a73e8; padding: 20px; margin: 25px 0; border-radius: 8px; font-size: 1.1em; line-height: 1.8; }
+        .question-card { border: 1px solid #dee2e6; padding: 20px; margin-bottom: 20px; border-radius: 10px; transition: 0.2s; }
+        .question-card:hover { border-color: #1a73e8; background-color: #f8fbff; }
+        .q-text { font-weight: 600; font-size: 1.15em; margin-bottom: 15px; display: block; color: #202124; }
+        .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        .opt-btn { padding: 12px; border: 2px solid #dadce0; background: white; border-radius: 8px; cursor: pointer; text-align: right; font-size: 1em; transition: 0.3s; }
+        .opt-btn:hover { border-color: #1a73e8; background: #e8f0fe; }
+        .correct { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724 !important; font-weight: bold; }
+        .wrong { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24 !important; }
+        .score-board { position: sticky; top: 10px; z-index: 100; background: #202124; color: white; padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 30px; font-size: 1.2em; display: flex; justify-content: space-around; }
+        .math-box { font-family: 'Courier New', Courier, monospace; background: #fff; padding: 2px 6px; border-radius: 4px; border: 1px solid #ddd; direction: ltr; display: inline-block; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="score-board">
+        <span>النتيجة: <strong id="score">0</strong> / 100</span>
+        <span>التقدم: <strong id="progress">0</strong>%</span>
+    </div>
+
+    <h1>بنك أسئلة معالجة اللغات الطبيعية (NLP)</h1>
+
+    <div id="quiz-area">
+        </div>
+</div>
+
+<script>
+// تجميع كل الأسئلة في مصفوفة واحدة
+const allQuestions = [
+    // --- أول 50 سؤال (نظري) ---
+    { q: "1.A formal language for specifying text strings and searching is:", options: ["Corpus", "Python", "Regular Expressions", "SQL", "Java"], correct: 2 },
+    { q: "2.The set of all unique items (vocabulary) in a corpus is called:", options: ["Tokens", "Types", "N-grams", "Lemmas", "Stems"], correct: 1 },
+    { q: "3.The process of mapping 'singing' to 'sing' (considering POS) is called:", options: ["Tokenization", "Parsing", "Lemmatization", "Chunking", "Tagging"], correct: 2 },
+    { q: "4.A rough heuristic process that chops off the ends of words is:", options: ["Stemming", "Parsing", "Lemmatization", "Scanning", "Embedding"], correct: 0 },
+    { q: "Which law states that vocabulary size grows with the square root of tokens?", options: ["Zipf's Law", "Moore's Law", "Bayes' Law", "Heaps' Law", "Omni Law"], correct: 3 },
+    { q: "The total number of running words in a text is known as:", options: ["Types", "Tokens", "Vocabulary", "Stems", "Lemmas"], correct: 1 },
+    { q: "Which regular expression matches any single digit?", options: ["\\w", "\\s", "\\d", "\\D", "\\W"], correct: 2 },
+    { q: "In regex, the anchor '^' matches the:", options: ["End of line", "Start of line", "Word boundary", "Digit", "Space"], correct: 1 },
+    { q: "The minimum number of edits to transform one string to another is:", options: ["Edit Distance", "Perplexity", "Accuracy", "Frequency", "Recall"], correct: 0 },
+    { q: "10-Which operation is NOT used in standard Levenshtein distance?", options: ["Insertion", "Deletion", "Substitution", "Transposition", "Copy"], correct: 3 },
+    { q: "11-Words with the same meaning in some contexts are:", options: ["Antonyms", "Synonyms", "Homonyms", "Hyponyms", "Polysemys"], correct: 1 },
+    { q: "Words with opposite meanings are called:", options: ["Synonyms", "Lemmas", "Antonyms", "Tokens", "Vectors"], correct: 2 },
+    { q: "The representation of a document as a set of words ignoring order is:", options: ["N-gram", "Bag of Words", "Sequence", "Tree", "Graph"], correct: 1 },
+    { q: "A text dataset used for training or testing is called a:", options: ["Script", "Code", "Corpus", "Dictionary", "List"], correct: 2 },
+    { q: "15-Normalizing 'U.S.A.' to 'USA' is part of:", options: ["Tokenization", "Text Normalization", "Parsing", "Tagging", "Scanning"], correct: 1 },
+    { q: "The standard algorithm for Minimum Edit Distance uses:", options: ["Recursion", "Dynamic Programming", "Sorting", "Hashing", "Greedy"], correct: 1 },
+    { q: "Which regex symbol matches 'zero or more' occurrences?", options: ["+", "?", "*", ".", "$"], correct: 2 },
+    { q: "The regex [0-9] is equivalent to:", options: ["\\D", "\\d", "\\w", "\\s", "\\S"], correct: 1 },
+    { q: "In regex, '.' (dot) matches:", options: ["Any character", "Numbers only", "Spaces", "Dots only", "End of line"], correct: 0 },
+    { q: "20-'ELIZA' was an early example of a:", options: ["Parser", "Chatbot", "Stemmer", "Translator", "Vector"], correct: 1 },
+    { q: "Which smoothing technique adds 1 to all counts?", options: ["Good-Turing", "Kneser-Ney", "Laplace", "Backoff", "Interpolation"], correct: 2 },
+    { q: "A vector with mostly zero values is called:", options: ["Dense", "Sparse", "Short", "Long", "Binary"], correct: 1 },
+    { q: "Word2Vec produces which type of vectors?", options: ["Sparse", "Long", "Dense", "Boolean", "Integer"], correct: 2 },
+    { q: "The cosine of the angle between two vectors measures:", options: ["Length", "Probability", "Similarity", "Distance", "Frequency"], correct: 2 },
+    { q: "25-Cosine similarity ranges between:", options: ["0 and 1", "-1 and 1", "0 and 100", "1 and 10", "0 and infinity"], correct: 1 },
+    { q: "A classifier that models P(doc|class) is:", options: ["Discriminative", "Generative", "Neural", "Linear", "Logical"], correct: 1 },
+    { q: "A classifier that models P(class|doc) directly is:", options: ["Generative", "Discriminative", "Naive", "Tree", "Random"], correct: 1 },
+    { q: "Logistic Regression is what type of classifier?", options: ["Generative", "Discriminative", "Unsupervised", "Rule-based", "Random"], correct: 1 },
+    { q: "Which function maps values to the range [0,1]?", options: ["Linear", "Sigmoid", "Tanh", "ReLU", "Step"], correct: 1 },
+    { q: "30-The 'cost function' for Logistic Regression is usually:", options: ["MSE", "Cross-Entropy", "Hinge", "Perplexity", "Bleu"], correct: 1 },
+    { q: "Gradient Descent is used to:", options: ["Minimize loss", "Maximize error", "Sort data", "Tokenize", "Parse"], correct: 0 },
+    { q: "To prevent overfitting, we add a term called:", options: ["Bias", "Regularization", "Noise", "Error", "Momentum"], correct: 1 },
+    { q: "L2 Regularization is also known as:", options: ["Lasso", "Ridge", "Dropout", "Softmax", "Sigmoid"], correct: 1 },
+    { q: "L1 Regularization is also known as:", options: ["Ridge", "Lasso", "Vector", "Matrix", "Tensor"], correct: 1 },
+    { q: "35-For multi-class classification in regression, we use:", options: ["Sigmoid", "Softmax", "Linear", "Step", "Cosine"], correct: 1 },
+    { q: "A feature in Logistic Regression has an associated:", options: ["Probability", "Weight", "Token", "Lemma", "Class"], correct: 1 },
+    { q: "Removing 'stop words' means removing words like:", options: ["Apple", "The", "Computer", "Run", "Fast"], correct: 1 },
+    { q: "Stemming 'running' usually results in:", options: ["Ran", "Run", "Runn", "Runner", "Running"], correct: 1 },
+    { q: "Which regex matches 'color' and 'colour'?", options: ["col.r", "colou?r", "col*r", "color+", "color?"], correct: 1 },
+    { q: "40-Confusion matrix is used to calculate:", options: ["Vectors", "Precision", "Weights", "Tokens", "Gradients"], correct: 1 },
+    { q: "Gold labels refer to:", options: ["Machine output", "True answers", "Wrong answers", "Features", "Test set"], correct: 1 },
+    { q: "1-gram is also known as:", options: ["Bigram", "Unigram", "Trigram", "Pos", "Neg"], correct: 1 },
+    { q: "A 2-word sequence is called a:", options: ["Unigram", "Bigram", "Trigram", "4-gram", "5-gram"], correct: 1 },
+    { q: "BPE (Byte Pair Encoding) is a method for:", options: ["Parsing", "Subword tokenization", "Classification", "Smoothing", "Searching"], correct: 1 },
+    { q: "45-In BPE, we merge the most frequent pair of:", options: ["Words", "Characters", "Sentences", "Documents", "Lemmas"], correct: 1 },
+    { q: "Which task assigns a label like 'spam' or 'not spam'?", options: ["Classification", "Regression", "Clustering", "Parsing", "Tagging"], correct: 0 },
+    { q: "Determining if a review is positive or negative is:", options: ["Parsing", "Sentiment Analysis", "Translation", "Summarization", "Modeling"], correct: 1 },
+    { q: "Which vector type is preferred for deep learning?", options: ["Sparse", "Dense", "Long", "Empty", "Binary"], correct: 1 },
+    { q: "49-Skip-gram with Negative Sampling is used in:", options: ["Naive Bayes", "Word2Vec", "GloVe", "TF-IDF", "PMI"], correct: 1 },
+    { q: "50-A definition of word meaning by its neighbors is:", options: ["Dictionary", "Distributional", "Formal", "Static", "Rule-based"], correct: 1 },
+
+    // --- سيناريوهات المسائل (51-100) ---
+    // سيناريو 1: N-Grams
+    { type: 'scenario', text: "<strong>Scenario 1: Language Modeling (N-Grams)</strong><br>Training Corpus:<br>1. &lt;s&gt; I am Sam &lt;/s&gt;<br>2. &lt;s&gt; Sam I am &lt;/s&gt;<br>3. &lt;s&gt; I do not like green eggs and ham &lt;/s&gt;" },
+    { q: "(51) What is the count of the bigram count(&lt;s&gt;, I)?", options: ["1", "2", "3", "0", "4"], correct: 1 },
+    { q: "(52) What is the unigram count of the word 'Sam'?", options: ["1", "2", "3", "4", "5"], correct: 1 },
+    { q: "(53) Calculate the probability P(I | &lt;s&gt;).", options: ["2/3 (0.67)", "1/3 (0.33)", "2/2 (1.0)", "1/2 (0.50)"], correct: 0 },
+    { q: "(54) Calculate the probability P(Sam | am).", options: ["0.50", "1.0", "0.0", "0.25"], correct: 2 },
+    { q: "(55) Calculate the probability P(&lt;/s&gt; | Sam).", options: ["0.0", "0.50", "1.0", "0.75"], correct: 1 },
+    { q: "(56) Calculate P(&lt;s&gt; I am &lt;/s&gt;) using bigram model:", options: ["(2/3)*(1/2)*(1/1)", "(1/3)*(1/2)*(1/2)", "(2/3)*(2/3)*(1/2)", "0.5*0.5*0.5"], correct: 0 },
+    { q: "(57) With Add-1 Smoothing, what is added to the numerator?", options: ["0", "1", "V", "N"], correct: 1 },
+    { q: "(58) With Add-1, if V=10, what is the smoothed P(Sam | am)?", options: ["1/12", "0/12", "1/10", "2/12"], correct: 0 },
+    { q: "(59) The vocabulary size |V| (unique words excluding tags) is:", options: ["8", "9", "10", "11"], correct: 2 },
+    { q: "(60) Which evaluation metric decreases if model fits better?", options: ["Accuracy", "Recall", "Perplexity", "Precision"], correct: 2 },
+
+    // سيناريو 2: Naive Bayes
+    { type: 'scenario', text: "<strong>Scenario 2: Naive Bayes Classification</strong><br>Pos (+): 'love fun', 'fun good'<br>Neg (-): 'hate bad', 'bad boring'<br>V = {love, fun, good, hate, bad, boring} (|V|=6)<br>Test Doc: 'fun bad'" },
+    { q: "(61) What is the Prior Probability P(+)?", options: ["0.25", "0.50", "0.75", "0.40"], correct: 1 },
+    { q: "(62) Total count of words in Class Positive (Total words)?", options: ["2", "3", "4", "6"], correct: 2 },
+    { q: "(63) Calculate smoothed likelihood P(fun | +). (Count=2, V=6)", options: ["(2+1)/(4+6) = 0.3", "2/4 = 0.5", "1/10 = 0.1", "3/4 = 0.75"], correct: 0 },
+    { q: "(64) Calculate smoothed likelihood P(bad | +). (Count=0, V=6)", options: ["1/10 = 0.1", "0/10 = 0", "2/10 = 0.2", "1/4 = 0.25"], correct: 0 },
+    { q: "(65) Calculate smoothed likelihood P(fun | -). (Count=0, V=6)", options: ["1/10 = 0.1", "0/10 = 0", "2/10 = 0.2", "3/10 = 0.3"], correct: 0 },
+    { q: "(66) Calculate smoothed likelihood P(bad | -). (Count=2, V=6)", options: ["3/10 = 0.3", "2/10 = 0.2", "1/10 = 0.1", "0.5"], correct: 0 },
+    { q: "(67) Un-normalized score for Class (+): P(+) * P(fun|+) * P(bad|+)", options: ["0.5 * 0.3 * 0.1 = 0.015", "0.5 * 0.1 * 0.1 = 0.005", "1.0 * 0.3", "0"], correct: 0 },
+    { q: "(68) Un-normalized score for Class (-): P(-) * P(fun|-) * P(bad|-)", options: ["0.5 * 0.1 * 0.3 = 0.015", "0.5 * 0.1 * 0.1 = 0.005", "0.5 * 0.3 * 0.3", "0"], correct: 0 },
+    { q: "(69) Classification for 'fun bad' is:", options: ["Positive", "Negative", "Undecided (Equal)", "Neutral"], correct: 2 },
+    { q: "(70) Standard stop word example:", options: ["Love", "Hate", "The", "Fun"], correct: 2 },
+
+    // سيناريو 3: TF-IDF
+    { type: 'scenario', text: "<strong>Scenario 3: TF-IDF Calculation</strong><br>D1: 'car insurance car'<br>D2: 'auto insurance'<br>D3: 'best car'<br>Total Docs (N) = 3" },
+    { q: "(71) TF of 'car' in Doc 1 (raw count)?", options: ["1", "2", "3", "0"], correct: 1 },
+    { q: "(72) Document Frequency (df) for 'car'?", options: ["1", "2", "3", "0"], correct: 1 },
+    { q: "(73) Document Frequency (df) for 'insurance'?", options: ["1", "2", "3", "0"], correct: 1 },
+    { q: "(74) IDF for 'car' using log10(N/df):", options: ["log10(3/1)", "log10(3/2)", "log10(3/3)", "log10(1/3)"], correct: 1 },
+    { q: "(75) IDF for 'best' (df=1):", options: ["log10(1)", "log10(1.5)", "log10(3)", "0"], correct: 2 },
+    { q: "(76) TF-IDF weight for 'car' in Doc 1 (TF=2, IDF=0.176):", options: ["2 * 0.176", "1 * 0.176", "2 * 0.477", "0.352"], correct: 0 },
+    { q: "(77) Which word has the lowest IDF value?", options: ["Best", "Auto", "Car", "Insurance"], correct: 2 },
+    { q: "(78) If a word is in ALL documents, its IDF is:", options: ["1", "10", "0", "Infinite"], correct: 2 },
+    { q: "(79) TF-IDF prefers words that are:", options: ["Freq in Doc / Freq in Corpus", "Rare in Doc / Rare in Corpus", "Freq in Doc / Rare in Corpus", "Rare / Freq"], correct: 2 },
+    { q: "(80) The vector for Doc 2 (auto insurance) has value for:", options: ["Car", "Best", "Auto", "None"], correct: 2 },
+
+    // سيناريو 4: PMI
+    { type: 'scenario', text: "<strong>Scenario 4: PMI (Pointwise Mutual Information)</strong><br>N=1000. Counts:<br>(Data, Comp)=40, (Data, Pie)=10<br>(Cherry, Comp)=5, (Cherry, Pie)=45<br>Totals: Data=50, Cherry=50, Comp=45, Pie=55" },
+    { q: "(81) Probability P(Data)? (50/1000)", options: ["0.05", "0.50", "0.04", "0.01"], correct: 0 },
+    { q: "(82) Probability P(Computer)? (45/1000)", options: ["0.045", "0.45", "0.05", "0.055"], correct: 0 },
+    { q: "(83) Joint Probability P(Data, Computer)? (40/1000)", options: ["0.04", "0.05", "0.40", "0.004"], correct: 0 },
+    { q: "(84) Expected P(Data)*P(Comp)? (0.05 * 0.045)", options: ["0.00225", "0.04", "0.0225", "0.05"], correct: 0 },
+    { q: "(85) Ratio P(x,y) / (Px * Py) for (Data, Comp):", options: ["0.04 / 0.00225 ≈ 17.78", "1", "0.5", "< 1"], correct: 0 },
+    { q: "(86) Since ratio > 1, the PMI is:", options: ["Positive", "Negative", "Zero", "Undefined"], correct: 0 },
+    { q: "(87) Association for (Cherry, Comp) [Actual 0.005 > Expected 0.00225]:", options: ["Positive", "Negative", "Zero", "Independent"], correct: 0 },
+    { q: "(88) If joint count is 0, PMI is:", options: ["0", "1", "-Infinity", "+Infinity"], correct: 2 },
+    { q: "(89) PPMI replaces negative values with:", options: ["-1", "0", "1", "0.5"], correct: 1 },
+    { q: "(90) This matrix is a:", options: ["Term-Document", "Term-Term (Co-occurrence)", "Confusion", "Inverse"], correct: 1 },
+
+    // سيناريو 5: Confusion Matrix
+    { type: 'scenario', text: "<strong>Scenario 5: Evaluation (Confusion Matrix)</strong><br>Gold Spam: 80 (TP), 20 (FN)<br>Gold Not Spam: 10 (FP), 90 (TN)" },
+    { q: "(91) Total number of items (80+20+10+90)?", options: ["100", "200", "180", "150"], correct: 1 },
+    { q: "(92) Accuracy (TP+TN)/Total?", options: ["80/200", "170/200 = 0.85", "90/200", "0.75"], correct: 1 },
+    { q: "(93) Precision for Spam (TP / TP+FP)?", options: ["80/90 ≈ 0.89", "80/100 = 0.80", "90/100", "0.50"], correct: 0 },
+    { q: "(94) Recall for Spam (TP / TP+FN)?", options: ["80/100 = 0.80", "80/90", "20/100", "1.0"], correct: 0 },
+    { q: "(95) Precision for Not Spam (TN / TN+FN)?", options: ["90/110 ≈ 0.82", "90/100", "10/100", "0.50"], correct: 0 },
+    { q: "(96) Recall for Not Spam (TN / TN+FP)?", options: ["90/100 = 0.90", "90/110", "10/100", "0.85"], correct: 0 },
+    { q: "(97) If system says 'Not Spam' for all, Spam Recall is:", options: ["100%", "50%", "0%", "10%"], correct: 2 },
+    { q: "(98) F1-score formula:", options: ["(P+R)/2", "2PR/(P+R)", "PR/(P+R)", "P*R"], correct: 1 },
+    { q: "(99) Macro-average Precision is:", options: ["(Prec1 + Prec2) / 2", "Accuracy", "Total Correct", "Weighted average"], correct: 0 },
+    { q: "(100) Type of error for 10 FP:", options: ["System said Spam, actually Not", "System said Not, actually Spam", "Correct Spam", "Correct Not"], correct: 0 }
+];
+
+let score = 0;
+let totalAnswered = 0;
+
+function renderQuiz() {
+    const quizArea = document.getElementById('quiz-area');
+    let html = '';
+    let questionNumber = 1;
+
+    allQuestions.forEach((item, index) => {
+        if (item.type === 'scenario') {
+            html += `<div class="scenario-box">${item.text}</div>`;
+        } else {
+            html += `
+                <div class="question-card" id="card-${index}">
+                    <span class="q-text">${item.q}</span>
+                    <div class="options-grid">
+                        ${item.options.map((opt, optIdx) => `
+                            <button class="opt-btn" onclick="check(${index}, ${optIdx}, ${item.correct})">${opt}</button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            questionNumber++;
+        }
+    });
+
+    quizArea.innerHTML = html;
+}
+
+function check(qIdx, selected, correct) {
+    const card = document.getElementById(`card-${qIdx}`);
+    if (card.classList.contains('answered')) return;
+
+    card.classList.add('answered');
+    totalAnswered++;
+    
+    const buttons = card.querySelectorAll('.opt-btn');
+    
+    if (selected === correct) {
+        buttons[selected].classList.add('correct');
+        score++;
+    } else {
+        buttons[selected].classList.add('wrong');
+        buttons[correct].classList.add('correct');
+    }
+
+    // Update UI
+    document.getElementById('score').innerText = score;
+    document.getElementById('progress').innerText = Math.round((totalAnswered / 100) * 100);
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>
